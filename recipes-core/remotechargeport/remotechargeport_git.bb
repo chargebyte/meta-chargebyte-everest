@@ -15,8 +15,6 @@ SRC_URI = " \
 SRCREV = "527a8948ab5108a464890777862831c0eb44ba19"
 PV = "2026.10.0-pre1+git${SRCPV}"
 
-S = "${WORKDIR}/git"
-
 inherit cmake pkgconfig systemd python3native
 
 DEPENDS = " \
@@ -46,14 +44,14 @@ FILES:${PN} += " \
 do_install:append() {
     # install environment configuration for helper ftpd
     install -m 0755 -d ${D}${sysconfdir}/default
-    install -m 0644 ${WORKDIR}/systemaggregatorftpd ${D}${sysconfdir}/default/systemaggregatorftpd
+    install -m 0644 ${UNPACKDIR}/systemaggregatorftpd ${D}${sysconfdir}/default/systemaggregatorftpd
 
     if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${WORKDIR}/systemaggregatorftpd@.service ${D}${systemd_system_unitdir}/
-        install -m 0644 ${WORKDIR}/systemaggregatorftpd.socket ${D}${systemd_system_unitdir}/
+        install -m 0644 ${UNPACKDIR}/systemaggregatorftpd@.service ${D}${systemd_system_unitdir}/
+        install -m 0644 ${UNPACKDIR}/systemaggregatorftpd.socket ${D}${systemd_system_unitdir}/
         install -d ${D}${systemd_unitdir}/system-generators
-        install -m 0755 ${WORKDIR}/systemaggregatorftpd-generator ${D}${systemd_unitdir}/system-generators/
+        install -m 0755 ${UNPACKDIR}/systemaggregatorftpd-generator ${D}${systemd_unitdir}/system-generators/
     fi
 
     # don't install example configuration

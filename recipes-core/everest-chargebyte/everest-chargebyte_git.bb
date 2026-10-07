@@ -11,8 +11,6 @@ SRC_URI = "git://github.com/chargebyte/everest-chargebyte.git;branch=main;protoc
 SRCREV = "c62e3bd7fddb8de25784a24ce811cc296a03edc7"
 PV = "0.35.0+git${SRCPV}"
 
-S = "${WORKDIR}/git"
-
 inherit cmake pkgconfig python3native
 
 DEPENDS = " \

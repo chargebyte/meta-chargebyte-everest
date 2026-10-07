@@ -135,19 +135,19 @@ do_install:append() {
 
     # install alias for journalctl convenience
     install -d ${D}${sysconfdir}/profile.d/
-    install -m 0644 ${WORKDIR}/journalctl-alias.sh ${D}${sysconfdir}/profile.d/
+    install -m 0644 ${UNPACKDIR}/journalctl-alias.sh ${D}${sysconfdir}/profile.d/
 
     # install LED notification script
     install -d ${D}${libexecdir}/everest
-    install -m 0755 ${WORKDIR}/exec-stop-post-handler.sh ${D}${libexecdir}/everest/
+    install -m 0755 ${UNPACKDIR}/exec-stop-post-handler.sh ${D}${libexecdir}/everest/
 
     # additional systemd configuration for everest.service
     install -d ${D}${systemd_system_unitdir}/everest.service.d/
-    install -m 0644 ${WORKDIR}/02-led-boot-notification.conf ${D}${systemd_system_unitdir}/everest.service.d/
-    install -m 0644 ${WORKDIR}/03-secc-certificate.conf ${D}${systemd_system_unitdir}/everest.service.d/
+    install -m 0644 ${UNPACKDIR}/02-led-boot-notification.conf ${D}${systemd_system_unitdir}/everest.service.d/
+    install -m 0644 ${UNPACKDIR}/03-secc-certificate.conf ${D}${systemd_system_unitdir}/everest.service.d/
 
     install -d ${D}${libexecdir}/everest
-    install -m 0755 ${WORKDIR}/generate-secc-certificate.sh ${D}${libexecdir}/everest/
+    install -m 0755 ${UNPACKDIR}/generate-secc-certificate.sh ${D}${libexecdir}/everest/
 
     # allow OCPP201 to pick up its defaults from the distribution
     # /usr/share, while allowing users to overwrite the custom device
