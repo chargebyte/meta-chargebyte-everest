@@ -15,9 +15,7 @@ PV = "0.8.0-git${SRCPV}"
 
 DEPENDS = "qtbase qtwebsockets qtconnectivity yaml-cpp"
 
-inherit cmake_qt5 systemd
-
-S = "${WORKDIR}/git"
+inherit qt6-cmake systemd
 
 SYSTEMD_SERVICE:${PN} = "everest-ui.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
