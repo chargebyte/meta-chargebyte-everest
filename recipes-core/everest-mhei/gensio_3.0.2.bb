@@ -13,8 +13,6 @@ SRC_URI = "git://github.com/cminyard/gensio;protocol=https;branch=master \
 
 inherit autotools
 
-S = "${WORKDIR}/git"
-
 PACKAGECONFIG ??= "openssl"
 
 PACKAGECONFIG[openssl] = "--with-openssl=${STAGING_DIR_HOST}${prefix},--without-openssl, openssl"

@@ -8,8 +8,6 @@ SRC_URI = "git://github.com/mhei/everest-mhei.git;branch=main;protocol=https"
 SRCREV = "1b29f76e20c99b6e714378534ad9bbccabddba4e"
 PV = "2026.02.0+git${SRCPV}"
 
-S = "${WORKDIR}/git"
-
 inherit cmake pkgconfig python3native
 
 # gensio and sigslot are also required by the unconditionally built utils library.

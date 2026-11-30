@@ -62,5 +62,5 @@ do_install:append() {
     rm -f ${D}${datadir}/everest/version_information.txt
 
     install -d ${D}${libexecdir}/factory-reset.d
-    install -m 0755 ${WORKDIR}/factory-reset ${D}${libexecdir}/factory-reset.d/50_remotechargeport
+    install -m 0755 ${UNPACKDIR}/factory-reset ${D}${libexecdir}/factory-reset.d/50_remotechargeport
 }

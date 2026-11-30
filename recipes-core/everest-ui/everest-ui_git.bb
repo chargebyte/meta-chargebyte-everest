@@ -23,5 +23,5 @@ SYSTEMD_AUTO_ENABLE:${PN}:parsley = "enable"
 
 do_install:append() {
     install -d ${D}${libexecdir}/factory-reset.d
-    install -m 0755 ${WORKDIR}/factory-reset ${D}${libexecdir}/factory-reset.d/50_everest-ui
+    install -m 0755 ${UNPACKDIR}/factory-reset ${D}${libexecdir}/factory-reset.d/50_everest-ui
 }
