@@ -16,6 +16,7 @@ fail because __u64 and __u32 were declared inside namespace gensios.
 Include signal.h before entering the namespace so its declarations and
 those of its transitive system headers remain in the global scope.
 
+Upstream-Status: Pending
 Signed-off-by: Michael Heimpold <mhei@heimpold.de>
 ---
  c++/include/gensio/gensioosh | 4 ++++

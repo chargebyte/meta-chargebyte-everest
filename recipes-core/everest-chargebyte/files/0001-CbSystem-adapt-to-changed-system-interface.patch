@@ -5,6 +5,7 @@ Subject: [PATCH] CbSystem: adapt to changed system interface
 
 Return NotSupported until we have a real implementation.
 
+Upstream-Status: Pending
 Signed-off-by: Michael Heimpold <michael.heimpold@chargebyte.com>
 ---
  modules/CbSystem/main/systemImpl.cpp | 14 +++++++++++---
