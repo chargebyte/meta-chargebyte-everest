@@ -10,7 +10,6 @@ SRC_URI = " \
     file://systemaggregatorftpd.socket \
     file://systemaggregatorftpd@.service \
     file://factory-reset \
-    file://0001-Use-Boost-Process-v1-API-explicitly-for-Boost-1.86.patch \
 "
 
 SRCREV = "527a8948ab5108a464890777862831c0eb44ba19"
