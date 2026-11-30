@@ -1,17 +1,9 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-SRCREV = "c76c54428de1064c35b9de6b221adad5e6f6a9a1"
-PV = "2026.10.0"
-
 # TEMPORARY: demoapp/main.c calls PrintNDEFContent() above its definition
 # without a forward declaration, which is a hard error since GCC 14.
 # Drop once fixed in EVerest/linux_libnfc-nci.
 SRC_URI += "file://0001-demoapp-forward-declare-PrintNDEFContent-before-fir.patch"
-
-# drop this section when it goes upstream into meta-everest's recipe
-inherit pkgconfig
-PACKAGECONFIG ??= ""
-PACKAGECONFIG[libgpiod] = "-DLIBNFCNCI_LIBGPIOD=ON,-DLIBNFCNCI_LIBGPIOD=OFF,libgpiod"
 
 # explicitly require libgpiod for chargebyte's kernels
 PACKAGECONFIG += "libgpiod"
