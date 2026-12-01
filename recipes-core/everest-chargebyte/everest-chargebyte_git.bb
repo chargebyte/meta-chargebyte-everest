@@ -1,10 +1,10 @@
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=86d3f3a95c324c9479bd8986968f4327"
 
-SRC_URI = "git://github.com/chargebyte/everest-chargebyte.git;branch=main;protocol=https"
+SRC_URI = "git://github.com/chargebyte/everest-chargebyte.git;branch=chore/dual-compat;protocol=https"
 
-SRCREV = "c62e3bd7fddb8de25784a24ce811cc296a03edc7"
-PV = "0.35.0+git${SRCPV}"
+SRCREV = "b324a5c85c1efe8f53cf505d1f83af6b152becc2"
+PV = "0.35.0.1+git${SRCPV}"
 
 inherit cmake pkgconfig python3native
 
