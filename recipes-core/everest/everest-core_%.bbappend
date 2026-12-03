@@ -8,6 +8,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 RDEPENDS:${PN} += "openssl-bin"
 
 SRC_URI += " \
+    file://01-everest-launch-flags.conf \
     file://02-led-boot-notification.conf \
     file://03-secc-certificate.conf \
     file://generate-secc-certificate.sh \
@@ -143,6 +144,7 @@ do_install:append() {
 
     # additional systemd configuration for everest.service
     install -d ${D}${systemd_system_unitdir}/everest.service.d/
+    install -m 0644 ${UNPACKDIR}/01-everest-launch-flags.conf ${D}${systemd_system_unitdir}/everest.service.d/
     install -m 0644 ${UNPACKDIR}/02-led-boot-notification.conf ${D}${systemd_system_unitdir}/everest.service.d/
     install -m 0644 ${UNPACKDIR}/03-secc-certificate.conf ${D}${systemd_system_unitdir}/everest.service.d/
 
