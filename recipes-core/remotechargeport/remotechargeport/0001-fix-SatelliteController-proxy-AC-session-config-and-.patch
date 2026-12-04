@@ -1,0 +1,109 @@
+From 508e66ef1b51f005a6dcc27a7ca3c9d782828729 Mon Sep 17 00:00:00 2001
+From: Fabian Hartung <fabian.hartung@chargebyte.com>
+Date: Fri, 4 Dec 2026 10:33:24 +0100
+Subject: [PATCH] fix(SatelliteController): proxy AC session config and reinit
+
+Forward AC charging session configuration and charging-session reinitialization through the SatelliteController and SatelliteAgent RPC link. Preserve the typed configuration payload and return the EvseManager acceptance result to the caller.
+
+Upstream-Status: Pending
+Signed-off-by: Fabian Hartung <fabian.hartung@chargebyte.com>
+---
+ README.md                                           |  3 +++
+ modules/SatelliteAgent/SatelliteAgent.cpp           |  8 ++++++++
+ .../evse_manager/evse_managerImpl.cpp               | 13 +++++++++++++
+ .../evse_manager/evse_managerImpl.hpp               |  4 ++++
+ 4 files changed, 28 insertions(+)
+
+diff --git a/README.md b/README.md
+index 8f69e27..641409e 100644
+--- a/README.md
++++ b/README.md
+@@ -41,6 +41,9 @@ call is intercepted by the `SatelliteController`, passed via the RPC connection
+ `SatelliteAgent` and is on this system delivered to the `EvseManager`.
+ Of course, any return values are passed back, as any variables published at random times from the
+ remote `EvseManager`.
++This also includes runtime AC session configuration, including Fake-DC policy and MAC filters,
++and charging-session reinitialization. The `SatelliteController` and `SatelliteAgent` must be built
++against an EVerest Core version that provides these `evse_manager` commands.
+ That way, the RPC connection to the remote system is kind of opaque for the main system, however,
+ a short delay cannot be prevented by design.
+ 
+diff --git a/modules/SatelliteAgent/SatelliteAgent.cpp b/modules/SatelliteAgent/SatelliteAgent.cpp
+index 91a860a..98332c9 100644
+--- a/modules/SatelliteAgent/SatelliteAgent.cpp
++++ b/modules/SatelliteAgent/SatelliteAgent.cpp
+@@ -370,6 +370,10 @@ void SatelliteAgent::init_rpc_binds() {
+         return this->r_evse_manager->call_stop_transaction(json::parse(request));
+     });
+ 
++    this->rpc->bind("evse_manager_reinit_charging_session", [&](std::string& reinit_configuration) {
++        return this->r_evse_manager->call_reinit_charging_session(json::parse(reinit_configuration));
++    });
++
+     this->rpc->bind("evse_manager_force_unlock", [&](int& connector_id) {
+         return this->r_evse_manager->call_force_unlock(connector_id);
+     });
+@@ -382,6 +386,10 @@ void SatelliteAgent::init_rpc_binds() {
+         this->r_evse_manager->call_set_plug_and_charge_configuration(json::parse(plug_and_charge_configuration));
+     });
+ 
++    this->rpc->bind("evse_manager_set_ac_charging_session_configuration", [&](std::string& configuration) {
++        return this->r_evse_manager->call_set_ac_charging_session_configuration(json::parse(configuration));
++    });
++
+     this->rpc->bind("evse_manager_update_allowed_energy_transfer_modes", [&](std::string& allowed_energy_transfer_modes) {
+         json j = this->r_evse_manager->call_update_allowed_energy_transfer_modes(json::parse(allowed_energy_transfer_modes));
+         return j.dump();
+diff --git a/modules/SatelliteController/evse_manager/evse_managerImpl.cpp b/modules/SatelliteController/evse_manager/evse_managerImpl.cpp
+index a4af3f9..1c49885 100644
+--- a/modules/SatelliteController/evse_manager/evse_managerImpl.cpp
++++ b/modules/SatelliteController/evse_manager/evse_managerImpl.cpp
+@@ -63,6 +63,12 @@ bool evse_managerImpl::handle_stop_transaction(types::evse_manager::StopTransact
+     return this->mod->rpc->call("evse_manager_stop_transaction", j.dump()).as<bool>();
+ }
+ 
++bool evse_managerImpl::handle_reinit_charging_session(types::evse_manager::ReinitConfiguration& reinit_configuration) {
++    json j = reinit_configuration;
++
++    return this->mod->rpc->call("evse_manager_reinit_charging_session", j.dump()).as<bool>();
++}
++
+ bool evse_managerImpl::handle_force_unlock(int& connector_id) {
+     return this->mod->rpc->call("evse_manager_force_unlock", connector_id).as<bool>();
+ }
+@@ -78,6 +84,13 @@ void evse_managerImpl::handle_set_plug_and_charge_configuration(
+     this->mod->rpc->call("evse_manager_set_plug_and_charge_configuration", j.dump());
+ }
+ 
++bool evse_managerImpl::handle_set_ac_charging_session_configuration(
++    types::evse_manager::ACChargingSessionConfiguration& ac_charging_session_configuration) {
++    json j = ac_charging_session_configuration;
++
++    return this->mod->rpc->call("evse_manager_set_ac_charging_session_configuration", j.dump()).as<bool>();
++}
++
+ types::evse_manager::UpdateAllowedEnergyTransferModesResult
+ evse_managerImpl::handle_update_allowed_energy_transfer_modes(
+     std::vector<types::iso15118::EnergyTransferMode>& allowed_energy_transfer_modes) {
+diff --git a/modules/SatelliteController/evse_manager/evse_managerImpl.hpp b/modules/SatelliteController/evse_manager/evse_managerImpl.hpp
+index 60b2f08..a6dff75 100644
+--- a/modules/SatelliteController/evse_manager/evse_managerImpl.hpp
++++ b/modules/SatelliteController/evse_manager/evse_managerImpl.hpp
+@@ -44,10 +44,14 @@ protected:
+     virtual bool handle_pause_charging() override;
+     virtual bool handle_resume_charging() override;
+     virtual bool handle_stop_transaction(types::evse_manager::StopTransactionRequest& request) override;
++    virtual bool
++    handle_reinit_charging_session(types::evse_manager::ReinitConfiguration& reinit_configuration) override;
+     virtual bool handle_force_unlock(int& connector_id) override;
+     virtual bool handle_external_ready_to_start_charging() override;
+     virtual void handle_set_plug_and_charge_configuration(
+         types::evse_manager::PlugAndChargeConfiguration& plug_and_charge_configuration) override;
++    virtual bool handle_set_ac_charging_session_configuration(
++        types::evse_manager::ACChargingSessionConfiguration& ac_charging_session_configuration) override;
+     virtual types::evse_manager::UpdateAllowedEnergyTransferModesResult handle_update_allowed_energy_transfer_modes(
+         std::vector<types::iso15118::EnergyTransferMode>& allowed_energy_transfer_modes) override;
+     virtual types::evse_manager::SetDerAvailableResult handle_set_der_available(bool& available) override;
+-- 
+2.34.1
+

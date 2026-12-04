@@ -5,6 +5,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=1ebbd3e34237af26da5dc08a4e440464"
 
 SRC_URI = " \
     git://github.com/mhei/remotechargeport.git;branch=main;protocol=https \
+    file://0001-fix-SatelliteController-proxy-AC-session-config-and-.patch \
     file://systemaggregatorftpd \
     file://systemaggregatorftpd-generator \
     file://systemaggregatorftpd.socket \
