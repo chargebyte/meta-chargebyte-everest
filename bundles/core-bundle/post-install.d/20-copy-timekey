@@ -1,0 +1,14 @@
+#!/bin/sh
+# Preserve persistent timekey daemon state across updates.
+
+set -eu
+
+SLOT_CLASS="$1"
+SLOT_MOUNT_POINT="$2"
+
+[ "$SLOT_CLASS" = "rootfs" ] || exit 0
+
+if [ -d /var/lib/timekey ]; then
+	mkdir -p "$SLOT_MOUNT_POINT/var/lib"
+	cp -a /var/lib/timekey "$SLOT_MOUNT_POINT/var/lib/"
+fi
