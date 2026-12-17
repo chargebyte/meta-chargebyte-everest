@@ -153,7 +153,8 @@ do_install:append() {
 }
 
 FILES:${PN} += " \
-    ${systemd_system_unitdir}/everest.service.d/* \
+    ${systemd_system_unitdir}/everest.service.d/02-led-boot-notification.conf \
+    ${systemd_system_unitdir}/everest.service.d/03-secc-certificate.conf \
     ${libexecdir}/everest/exec-stop-post-handler.sh \
 "
 
